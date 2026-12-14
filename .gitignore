@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Node
+node_modules/
+
+# Large datasets (download separately: COCO 2014 / Visual Wake Words)
+model/data/
+
+# Tool binaries (download arduino-cli from arduino.github.io/arduino-cli)
+tools/arduino-cli/*.exe
+tools/arduino-cli/*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db

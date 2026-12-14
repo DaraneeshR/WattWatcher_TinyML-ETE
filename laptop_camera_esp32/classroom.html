@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom presence switch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #1B2638;
+    --night-deep: #131C2B;
+    --ink: #E6ECF2;
+    --muted: #9AA8B9;
+    --lamp: #FFD36E;
+    --wall: #CBD6BF;
+    --wainscot: #93A887;
+    --floor: #8A6748;
+    --board: #2E4B3D;
+    --chalk: #F2F3EA;
+    --wood: #6E4B2E;
+    --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    --chalk-font: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--night-deep);
+    color: var(--ink);
+    font: 16px/1.5 var(--sans);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    height: 100vh;
+  }
+
+  /* The room */
+  .stage { display: grid; place-items: center; padding: 24px; }
+  .room {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    aspect-ratio: 16 / 10;
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: 6px;
+    background: linear-gradient(var(--wall) 0 66%, var(--wainscot) 66% 70%, var(--floor) 70%);
+  }
+  .ceiling { position: absolute; inset: 0 0 auto; height: 9%; background: #E4E6DC; }
+  .floor-lines {
+    position: absolute; inset: 70% 0 0;
+    background: repeating-linear-gradient(90deg, transparent 0 7.8cqw, rgba(0,0,0,.12) 7.8cqw 8cqw);
+  }
+
+  .tube {
+    position: absolute; top: 9%; width: 16cqw; height: 1.4cqw;
+    transform: translate(-50%, 40%);
+    border-radius: 1cqw; background: #A7AEA8;
+  }
+  .tube::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: #FFF8DF; box-shadow: 0 0 3cqw 1cqw rgba(255, 226, 150, .75);
+    opacity: 0; transition: opacity .25s;
+  }
+
+  .window {
+    position: absolute; left: 5%; top: 20%; width: 17%; height: 36%;
+    border: .8cqw solid #F1F1EA; border-radius: 3px;
+    background: radial-gradient(circle at 70% 28%, #F4F1DA 0 2.2cqw, transparent 2.4cqw),
+                linear-gradient(#0E1A33, #20335A);
+  }
+  .window::before, .window::after { content: ""; position: absolute; background: #F1F1EA; }
+  .window::before { left: 50%; top: 0; bottom: 0; width: .6cqw; transform: translateX(-50%); }
+  .window::after { top: 50%; left: 0; right: 0; height: .6cqw; transform: translateY(-50%); }
+
+  .board {
+    position: absolute; left: 29%; top: 19%; width: 46%; height: 38%;
+    border: 1.1cqw solid var(--wood); border-radius: 4px;
+    background: radial-gradient(ellipse at 30% 40%, rgba(255,255,255,.06), transparent 55%),
+                radial-gradient(ellipse at 75% 70%, rgba(255,255,255,.05), transparent 50%),
+                var(--board);
+  }
+  .board::after {
+    content: ""; position: absolute; left: -1.1cqw; right: -1.1cqw; bottom: -2.2cqw; height: 1.1cqw;
+    background: var(--wood);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .sensor {
+    position: absolute; left: 77.5%; top: 17%; width: 4.6cqw; height: 3.4cqw;
+    background: #2A2F36; border-radius: 4px;
+  }
+  .sensor .lens {
+    position: absolute; left: 50%; top: 50%; width: 1.9cqw; height: 1.9cqw; transform: translate(-50%, -50%);
+    border-radius: 50%; background: radial-gradient(circle at 35% 35%, #5C6B80, #0D1117 60%);
+  }
+  .sensor .led {
+    position: absolute; right: .5cqw; top: .45cqw; width: .55cqw; height: .55cqw;
+    border-radius: 50%; background: #5A2A2A;
+  }
+  .sensor .led.blink { background: #FF5B4D; box-shadow: 0 0 .8cqw #FF5B4D; }
+
+  .door {
+    position: absolute; left: 86%; top: 22%; width: 10%; height: 48%;
+    background: #8E6A47; border: .5cqw solid #6B4D31; border-bottom: none;
+  }
+  .door::before {
+    content: ""; position: absolute; left: 22%; right: 22%; top: 10%; height: 26%;
+    background: linear-gradient(#0E1A33, #20335A); border: .3cqw solid #6B4D31;
+  }
+  .door::after {
+    content: ""; position: absolute; left: 12%; top: 55%; width: 1cqw; height: 1cqw;
+    border-radius: 50%; background: #D9B45A;
+  }
+
+  .desk { position: absolute; transform: translateX(-50%); }
+  .desk .top { position: absolute; inset: 0 0 auto; height: 28%; background: #B47C4D; border-radius: 3px; }
+  .desk .top::after {
+    content: ""; position: absolute; inset: 100% 0 auto; height: 35%; background: #7F5533; border-radius: 0 0 3px 3px;
+  }
+  .desk::before, .desk::after {
+    content: ""; position: absolute; top: 28%; bottom: 0; width: 8%; background: #4A4F57;
+  }
+  .desk::before { left: 8%; }
+  .desk::after { right: 8%; }
+  .desk.back { top: 66%; width: 17cqw; height: 9cqw; }
+  .desk.front { top: 79%; width: 22cqw; height: 12cqw; }
+
+  .fan { position: absolute; top: 9%; width: 24cqw; height: 12cqw; transform: translateX(-50%); }
+  .fan .rod { position: absolute; left: 50%; top: 0; width: .55cqw; height: 3cqw; background: #6D7680; transform: translateX(-50%); }
+  .fan .motor {
+    position: absolute; left: 50%; top: 2.7cqw; width: 3.2cqw; height: 1.7cqw; transform: translateX(-50%);
+    border-radius: 45% 45% 50% 50%; background: #7C868F; z-index: 2;
+  }
+  .fan .plane { position: absolute; left: 0; right: 0; top: 3.8cqw; height: 0; perspective: 40cqw; }
+  .fan .rotor {
+    position: absolute; left: 50%; top: 0; width: 0; height: 0;
+    transform-style: preserve-3d; transform: rotateX(76deg) rotateZ(var(--angle, 0deg));
+  }
+  .fan .rotor i {
+    position: absolute; left: 0; top: -1cqw; width: 9.5cqw; height: 2cqw;
+    transform-origin: 0 50%; background: #D3D8DC;
+    border-radius: 0 50% 50% 0 / 0 50% 50% 0;
+  }
+  .fan .rotor i:nth-child(2) { transform: rotate(120deg); }
+  .fan .rotor i:nth-child(3) { transform: rotate(240deg); }
+
+  /* Night and light layers */
+  .night {
+    position: absolute; inset: 0; pointer-events: none;
+    background: #0B1631; mix-blend-mode: multiply; opacity: .8;
+    transition: opacity .3s;
+  }
+  .moonlight {
+    position: absolute; left: 3%; top: 70%; width: 30%; height: 30%; pointer-events: none;
+    background: radial-gradient(ellipse at 40% 30%, rgba(150, 180, 255, .22), transparent 65%);
+    transition: opacity .3s;
+  }
+  .warmth {
+    position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0;
+    background: radial-gradient(ellipse at 22% 10%, rgba(255, 214, 140, .9), transparent 45%),
+                radial-gradient(ellipse at 50% 10%, rgba(255, 214, 140, .9), transparent 45%),
+                radial-gradient(ellipse at 78% 10%, rgba(255, 214, 140, .9), transparent 45%);
+    transition: opacity .3s;
+  }
+  .room.on .night { opacity: 0; animation: night-flicker .9s linear; }
+  .room.on .warmth { opacity: 1; animation: warm-flicker .9s linear; }
+  .room.on .tube::after { opacity: 1; animation: warm-flicker .9s linear; }
+  .room.on .moonlight { opacity: 0; }
+  @keyframes night-flicker {
+    0% { opacity: .8; } 8% { opacity: .3; } 15% { opacity: .8; } 26% { opacity: .15; }
+    33% { opacity: .55; } 48%, 100% { opacity: 0; }
+  }
+  @keyframes warm-flicker {
+    0% { opacity: 0; } 8% { opacity: .7; } 15% { opacity: 0; } 26% { opacity: .85; }
+    33% { opacity: .3; } 48%, 100% { opacity: 1; }
+  }
+
+  /* Chalk writing sits above the night layer so it stays readable */
+  .chalk {
+    position: absolute; left: 29%; top: 19%; width: 46%; height: 38%;
+    padding: 2.4cqw 3cqw; display: flex; flex-direction: column; justify-content: center;
+    font-family: var(--chalk-font); color: var(--chalk);
+    text-shadow: 0 0 .25cqw rgba(242, 243, 234, .55);
+  }
+  .chalk .say { margin: 0; font-size: 6cqw; line-height: 1.05; font-weight: 400; }
+  .chalk .sub { margin: .8cqw 0 0; font-size: 2.3cqw; line-height: 1.25; opacity: .9; text-wrap: balance; }
+  .chalk .rule {
+    margin-top: 1.4cqw; height: .35cqw; width: 0; background: var(--chalk); opacity: .7;
+    border-radius: 1cqw;
+  }
+
+  /* Side panel */
+  .panel {
+    background: var(--night);
+    padding: 20px 20px 16px;
+    display: flex; flex-direction: column; gap: 16px;
+    overflow-y: auto;
+    border-left: 1px solid rgba(255, 255, 255, .06);
+  }
+  .panel h1 { margin: 0; font-size: 1.3rem; line-height: 1.2; font-weight: 700; }
+  .panel .lede { margin: 6px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+  .panel h2 { margin: 0 0 6px; font-size: .95rem; font-weight: 700; }
+
+  .cam { margin: 0; }
+  .cam video {
+    display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    background: #0F1622; border-radius: 8px; transform: scaleX(-1);
+    outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .3s;
+  }
+  .cam.seen video { outline-color: var(--lamp); }
+  .cam figcaption { margin-top: 6px; color: var(--muted); font-size: .9rem; }
+  .cam button {
+    margin-top: 10px; font: inherit; font-weight: 700; color: var(--night-deep); background: var(--lamp);
+    border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer;
+  }
+  .cam button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .score-row { display: flex; align-items: baseline; gap: 12px; }
+  .score-value { font-size: 2.5rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .score-value.seen { color: var(--lamp); }
+  .score-word { color: var(--muted); }
+  .meter { position: relative; margin-top: 10px; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .1); }
+  .meter .fill { height: 100%; width: 0; border-radius: inherit; background: var(--muted); transition: width .4s; }
+  .meter .fill.seen { background: var(--lamp); }
+  .meter .mark { position: absolute; left: 60%; top: -5px; bottom: -5px; width: 2px; background: var(--ink); }
+  .hint { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; position: relative; }
+  .bars::before {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 60%; border-top: 1px dashed rgba(255, 255, 255, .3);
+  }
+  .bars span { flex: 0 0 calc((100% - 87px) / 30); min-height: 2px; border-radius: 2px 2px 0 0; background: rgba(154, 168, 185, .55); }
+  .bars span.seen { background: var(--lamp); }
+
+  .conn { margin: auto 0 0; color: var(--muted); font-size: .9rem; }
+  .conn.error { color: #FFB4A8; }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; }
+    .stage { padding: 12px; }
+    .panel { border-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .room.on .night, .room.on .warmth, .room.on .tube::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="room" id="room" aria-hidden="true">
+    <div class="ceiling"></div>
+    <div class="floor-lines"></div>
+    <div class="window"></div>
+    <div class="board"></div>
+    <div class="sensor"><div class="lens"></div><div class="led" id="led"></div></div>
+    <div class="door"></div>
+    <div class="desk back" style="left: 26%"><div class="top"></div></div>
+    <div class="desk back" style="left: 50%"><div class="top"></div></div>
+    <div class="desk back" style="left: 74%"><div class="top"></div></div>
+    <div class="desk front" style="left: 19%"><div class="top"></div></div>
+    <div class="desk front" style="left: 50%"><div class="top"></div></div>
+    <div class="desk front" style="left: 81%"><div class="top"></div></div>
+    <div class="tube" style="left: 22%"></div>
+    <div class="tube" style="left: 50%"></div>
+    <div class="tube" style="left: 78%"></div>
+    <div class="fan" style="left: 36%"><div class="rod"></div><div class="motor"></div><div class="plane"><div class="rotor"><i></i><i></i><i></i></div></div></div>
+    <div class="fan" style="left: 64%"><div class="rod"></div><div class="motor"></div><div class="plane"><div class="rotor"><i></i><i></i><i></i></div></div></div>
+    <div class="night"></div>
+    <div class="moonlight"></div>
+    <div class="warmth"></div>
+    <div class="chalk">
+      <p class="say" id="say">Starting up</p>
+      <p class="sub" id="sub">Connecting to the ESP32.</p>
+      <div class="rule" id="rule"></div>
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" id="announce"></p>
+</main>
+
+<aside class="panel">
+  <div>
+    <h1>Classroom presence switch</h1>
+    <p class="lede">When the ESP32 sees someone, the lights and fans come on. They switch off 5 seconds after the room is empty.</p>
+  </div>
+
+  <figure class="cam" id="cam">
+    <video id="video" autoplay muted playsinline></video>
+    <figcaption id="camText">What the ESP32 sees</figcaption>
+  </figure>
+
+  <section>
+    <h2>Person score</h2>
+    <div class="score-row">
+      <span class="score-value" id="score">–</span>
+      <span class="score-word" id="scoreWord">waiting for the first check</span>
+    </div>
+    <div class="meter"><div class="fill" id="fill"></div><div class="mark"></div></div>
+    <p class="hint">Lights switch on above the line (0.60).</p>
+  </section>
+
+  <section>
+    <h2>Recent checks</h2>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <p class="conn" id="conn">Connecting to the ESP32.</p>
+</aside>
+
+<script>
+const THRESHOLD = 0.6;
+const $ = (id) => document.getElementById(id);
+const room = $("room");
+const rotors = document.querySelectorAll(".rotor");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let server = null;
+let receivedAt = 0;
+let lastId = 0;
+let lastAnnounced = "";
+let cameraProblem = null;
+
+// Camera: show it, and post a 96x96 RGB copy to the server a few times a second
+const video = $("video");
+const small = document.createElement("canvas");
+small.width = small.height = 96;
+const smallCtx = small.getContext("2d", { willReadFrequently: true });
+
+async function startCamera() {
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    cameraProblem = null;
+    document.querySelector(".cam button")?.remove();
+    sendFrames();
+  } catch (e) {
+    cameraProblem = "The camera is blocked. Allow camera access in the address bar, then choose Turn on camera.";
+    if (!document.querySelector(".cam button")) {
+      const button = document.createElement("button");
+      button.textContent = "Turn on camera";
+      button.onclick = startCamera;
+      $("cam").append(button);
+    }
+  }
+}
+
+async function sendFrames() {
+  while (!cameraProblem) {
+    if (video.readyState >= 2) {
+      smallCtx.drawImage(video, 0, 0, 96, 96);
+      const rgba = smallCtx.getImageData(0, 0, 96, 96).data;
+      const rgb = new Uint8Array(96 * 96 * 3);
+      for (let i = 0, j = 0; i < rgba.length; i += 4) {
+        rgb[j++] = rgba[i]; rgb[j++] = rgba[i + 1]; rgb[j++] = rgba[i + 2];
+      }
+      try { await fetch("/frame", { method: "POST", body: rgb }); } catch (e) {}
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
+
+// ESP32 state
+async function poll() {
+  try {
+    const s = await (await fetch("/state", { cache: "no-store" })).json();
+    server = s;
+    receivedAt = performance.now() - s.age_ms;
+    if (s.id !== lastId) {
+      lastId = s.id;
+      $("led").classList.add("blink");
+      setTimeout(() => $("led").classList.remove("blink"), 250);
+      renderPanel();
+    }
+    renderConnection();
+  } catch (e) {
+    server = { status: "error", message: "The classroom program has stopped. Start classroom_server.py again." };
+    renderConnection();
+  }
+  setTimeout(poll, 250);
+}
+
+function renderPanel() {
+  const seen = server.score >= THRESHOLD;
+  $("score").textContent = server.score.toFixed(2);
+  $("score").classList.toggle("seen", seen);
+  $("scoreWord").textContent = seen ? "person detected" : "no person";
+  $("fill").style.width = `${Math.min(100, server.score * 100)}%`;
+  $("fill").classList.toggle("seen", seen);
+  $("cam").classList.toggle("seen", seen);
+  $("bars").replaceChildren(...server.history.map((v) => {
+    const bar = document.createElement("span");
+    bar.style.height = `${Math.max(2, v * 100)}%`;
+    if (v >= THRESHOLD) bar.className = "seen";
+    return bar;
+  }));
+}
+
+function renderConnection() {
+  const conn = $("conn");
+  conn.classList.toggle("error", server.status === "error" || !!cameraProblem);
+  if (cameraProblem) conn.textContent = cameraProblem;
+  else if (server.status === "error") conn.textContent = server.message;
+  else if (server.status === "waiting") conn.textContent = `Connecting to the ESP32 on ${server.port}.`;
+  else conn.textContent = `ESP32 connected on ${server.port}. One check every ${server.cycle_ms ? (server.cycle_ms / 1000).toFixed(1) : "few"} seconds.`;
+}
+
+function boardText() {
+  if (cameraProblem) return ["Camera off", "Allow the camera so the ESP32 can see the room.", 0];
+  if (!server || server.status === "waiting") return ["Starting up", "Connecting to the ESP32.", 0];
+  if (server.status === "error") return ["No signal", "The ESP32 isn't answering.", 0];
+  if (!server.on) return ["Lights off", "The room is empty. Walk in to switch them on.", 0];
+  if (server.score >= THRESHOLD) return ["Lights on", "Someone is in the room.", 1];
+  const left = server.off_in_ms - (performance.now() - receivedAt);
+  if (left > 0) return ["Lights on", `Nobody in view. Switching off in ${Math.ceil(left / 1000)} s.`, left / 5000];
+  return ["Lights on", "Nobody in view. Switching off at the next check.", 0];
+}
+
+// Animation loop: room light, chalkboard, fans spinning up and down
+let fanAngle = 0, fanSpeed = 0, lastFrame = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastFrame) / 1000);
+  lastFrame = now;
+  const on = !!server && server.status === "ok" && server.on;
+  room.classList.toggle("on", on);
+
+  const [say, sub, rule] = boardText();
+  if ($("say").textContent !== say) $("say").textContent = say;
+  if ($("sub").textContent !== sub) $("sub").textContent = sub;
+  $("rule").style.width = `${Math.max(0, Math.min(1, rule)) * 100}%`;
+  if (say !== lastAnnounced) { lastAnnounced = say; $("announce").textContent = `${say}. ${sub}`; }
+
+  if (!reduceMotion) {
+    const target = on ? 760 : 0;
+    const settle = on ? 0.8 : 2.2;
+    fanSpeed += (target - fanSpeed) * (1 - Math.exp(-dt / settle));
+    fanAngle = (fanAngle + fanSpeed * dt) % 360;
+    rotors.forEach((r, i) => r.style.setProperty("--angle", `${fanAngle + i * 40}deg`));
+  }
+  requestAnimationFrame(frame);
+}
+
+startCamera();
+poll();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
